@@ -4,10 +4,10 @@ Tracer is a tool for injecting method tracing and help you a bit with logging. I
 
 Tracer.Fody itself deals with the weaving only so it should not be used directly. Instead use an adapter like Tracer.Log4Net.Fody. 
 
-There is a section on [getting started](../Getting-started) quickly.
+There is a section on [getting started](Getting-started) quickly.
 
-For more details on how-to configure and use see the [Basics page](../Basics). Also take a look at the source as *TestApplication* demonstrates Tracer capabilities.
+For more details on how-to configure and use see the [Basics page](Basics). Also take a look at the source as *TestApplication* demonstrates Tracer capabilities.
 
-Creating custom adapter for your specific needs is very easy, see [Custom adapters](../Create-your-own-logging-adapter).
+Creating custom adapter for your specific needs is very easy, see [Custom adapters](Create-your-own-logging-adapter).
 
 Tracer is built on the excellent [*Fody*](https://github.com/Fody/Fody) and [*Cecil*](https://github.com/jbevain/cecil).
