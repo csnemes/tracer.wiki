@@ -5,7 +5,7 @@ Once you added some of the tracer logger adapters to your project it will do the
 Trace enter and leave are trace level log calls at the beginning and at the end of the method. Enter logs the location (class name, method name) and all arguments. Trace leave will log the return value (if any) and the time spent in the method. Both enter and leave handle ByRef and Out arguments properly. If an exception is thrown within the method leave won't be logged.
 
 The default configuration will trace public methods of public classes. If you wish to trace non public methods and/or classes you can change the behaviour by either changing the configuration in FodyWeavers.xml or applying attributes to classes and methods. 
-The FodyWeavers.xml will contain an xml element `<TraceOn class="public" method="public" />`. It means that it will turn on trace logging for public (or more visible) methods in public (or more visible) classes. The possbile attribute values are `Public, Internal, Protected, Private` where a value means same or higher visibility. 
+The FodyWeavers.xml will contain an xml element `<TraceOn class="public" method="public" />`. It means that it will turn on trace logging for public (or more visible) methods in public (or more visible) classes. The possible attribute values are `Public, Internal, Protected, Private` where a value means same or higher visibility. 
 
 An other way to influence trace logging is to use the trace attributes. We have two of them:
 + TraceOn
@@ -17,8 +17,14 @@ If you put `[NoTrace]` on a method that method will not be traced. If you put it
     public void DontTraceMe()
     { ... }
 
-If the TraceOn attribute is put on a method it means that the method should be traced.
+If the `TraceOn` attribute is put on a method it means that the method should be traced.
+If you put `TraceOn` a class you should specify on which visibility level you want tracing to take place. The possible values are `Public, Internal, Protected, Private` where a value means same or higher visibility. So 
 
+    [TraceOn(Protected)]
+    public class MyClass
+    { ... }
+
+will trace everything except private methods.
 
 You might wonder what happens if for a given method there are multiple trace configurations are specified. Tracer processes them taking into account the hierarchy. So an attribute on a method always overrides attributes on classes or the global config in FodyWeavers.xml. Class attribute will override the global config. For nested classes the attribute on an inner class overrides the attribute on the outer class.
 Take this example:
@@ -33,3 +39,63 @@ Take this example:
     }
 
 The global is set to public/public so `TraceOn` overrides to have all methods traced. But we don't want to trace that `VeryFrequentlyCalledUnitrestingMethod` method so we use `[NoTrace]`.
+
+###Static log rewrite
+Another feature of the Tracer is to let you use a single static log class all over your project without the need to create the actual loggers. It will create the loggers for each class and change the static call to a proper instance call. The static methods that will be rewritten are defined in the adapter so it can vary from one adapter to the other. The configuration contains the name of the class which contains the static log methods and also a reference to the adapter (see next section for config details). The fact that the static log methods are not fixed gives you versatility when you [build your own adapter](../Create-your-own-logging-adapter).  
+
+The Tracer.Log4Net.Fody adapter supports the general log4net log methods on a class called Log so you can use any of these
+
+        public static void Debug(object message) { }
+        public static void Debug(object message, Exception exception) { }
+        public static void DebugFormat(string format, params object[] args) { }
+        public static void DebugFormat(string format, object arg0) { }
+        public static void DebugFormat(string format, object arg0, object arg1) { }
+        public static void DebugFormat(string format, object arg0, object arg1, object arg2) { }
+        public static void DebugFormat(IFormatProvider provider, string format, params object[] args) { }
+        public static void Info(object message) { }
+        public static void Info(object message, Exception exception){ }
+        public static void InfoFormat(string format, params object[] args){ }
+        public static void InfoFormat(string format, object arg0){ }
+        public static void InfoFormat(string format, object arg0, object arg1){ }
+        public static void InfoFormat(string format, object arg0, object arg1, object arg2){ }
+        public static void InfoFormat(IFormatProvider provider, string format, params object[] args){ }
+        public static void Warn(object message){ }
+        public static void Warn(object message, Exception exception){ }
+        public static void WarnFormat(string format, params object[] args){ }
+        public static void WarnFormat(string format, object arg0){ }
+        public static void WarnFormat(string format, object arg0, object arg1){ }
+        public static void WarnFormat(string format, object arg0, object arg1, object arg2){ }
+        public static void WarnFormat(IFormatProvider provider, string format, params object[] args){ }
+        public static void Error(object message){ }
+        public static void Error(object message, Exception exception){ }
+        public static void ErrorFormat(string format, params object[] args){ }
+        public static void ErrorFormat(string format, object arg0){ }
+        public static void ErrorFormat(string format, object arg0, object arg1){ }
+        public static void ErrorFormat(string format, object arg0, object arg1, object arg2){ }
+        public static void ErrorFormat(IFormatProvider provider, string format, params object[] args){ }
+        public static void Fatal(object message){ }
+        public static void Fatal(object message, Exception exception){ }
+        public static void FatalFormat(string format, params object[] args){ }
+        public static void FatalFormat(string format, object arg0){ }
+        public static void FatalFormat(string format, object arg0, object arg1){ }
+        public static void FatalFormat(string format, object arg0, object arg1, object arg2){ }
+        public static void FatalFormat(IFormatProvider provider, string format, params object[] args){ }
+
+
+###FodyWeaver.xml configuration in details
+This is the section the tracer adapter adds to FodyWeaver.xml. 
+
+    <Tracer adapterAssembly="Tracer.Log4Net" 
+            logManager="Tracer.Log4Net.Adapters.LogManagerAdapter" 
+            logger="Tracer.Log4Net.Adapters.LoggerAdapter" 
+            staticLogger="Tracer.Log4Net.Log">
+        <TraceOn class="public" method="public" />
+    </Tracer>
+
+`TraceOn` element lets you specify the global trace enter/leave logging targets.
+The attributes on the `Tracer` element specify all required information about the actual adapter. You don't need to edit or modify these except if you build your own adapter. Nevertheless, just for the sake of information: The `adapterAssembly` should contain the adapter's assembly name (can be full name with version). The `logManager` and `logger` contains the actual adapters and `staticLogger` is the class that contains the static methods that will be rewritten. 
+
+###Performance implications
+The rewrite gets the location information and builds into the calls at weaving time. So the logger doesn't need to do costly stack analysis to find out the location as it is embedded into the call. This speeds up the logging pretty much. Compared to bare log4net logging it is 3-4 times faster. 
+
+
