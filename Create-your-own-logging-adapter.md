@@ -99,7 +99,7 @@ You need to create its counterpart in the log adapter (same class which handles 
 
 In its body implement the actual logging.
 
-###Step5 (optional, but recommended)
+###Step5
 If you want to use attributes to influence tracing you must define them. Tracer cares about the namespace and type name and enum int values. So copy over the TracerAttributes.cs from Log4Net adapter or copy from here. 
 
     namespace TracerAttributes {
@@ -115,5 +115,21 @@ If you want to use attributes to influence tracing you must define them. Tracer 
 
          public enum TraceTarget { Public, Internal, Protected, Private  }
      }
+
+###Step6
+Your adapter is now ready and can be used. Reference it from your project so you can start using your static log methods. To make it work add Fody.Tracer package reference to your project where you want to use the logging. It will also bring in Fody if it not yet there. Now you need to do some configuration and add to FodyWeavers.xml the reference to your adapter.
+   
+    <Weavers>   
+        <Tracer adapterAssembly="Tracer.Log4Net" 
+          logManager="Tracer.Log4Net.Adapters.LogManagerAdapter" 
+          logger="Tracer.Log4Net.Adapters.LoggerAdapter" 
+          staticLogger="Tracer.Log4Net.Log">
+             <TraceOn class="public" method="public" />
+        </Tracer>
+    </Weavers>
+
+`adapterAssembly` is the name of the adapter assembly. `logManager` is the full name (with namespace) of the adapter class. `logger` is the adapter class again with namespace. `staticLogger` is the static class with your log methods.
+
+You can also make a NuGet package out of your adapter which will then do the configuration automatically. Take a look at the Tracer.Log4Net.Fody source how to do it.
 
 
