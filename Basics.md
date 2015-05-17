@@ -41,7 +41,7 @@ Take this example:
 The global is set to public/public so `TraceOn` overrides to have all methods traced. But we don't want to trace that `VeryFrequentlyCalledUnitrestingMethod` method so we use `[NoTrace]`.
 
 ###Static log rewrite
-Another feature of the Tracer is to let you use a single static log class all over your project without the need to create the actual loggers. It will create the loggers for each class and change the static call to a proper instance call. The static methods that will be rewritten are defined in the adapter so it can vary from one adapter to the other. The configuration contains the name of the class which contains the static log methods and also a reference to the adapter (see next section for config details). The fact that the static log methods are not fixed gives you versatility when you [build your own adapter](../Create-your-own-logging-adapter).  
+Another feature of the Tracer is to let you use a single static log class all over your project without the need to create the actual loggers. It will create the loggers for each class and change the static call to a proper instance call. The static methods that will be rewritten are defined in the adapter so it can vary from one adapter to the other. The configuration contains the name of the class which contains the static log methods and also a reference to the adapter (see next section for config details). The fact that the static log methods are not fixed gives you versatility when you [build your own adapter](Create-your-own-logging-adapter).  
 
 The Tracer.Log4Net.Fody adapter supports the general log4net log methods on a class called Log so you can use any of these
 
