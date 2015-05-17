@@ -77,3 +77,43 @@ So you have to have a GetLogger static method on the log manager adapter which r
         }
     }
 
+###Step4
+If you want to ease a bit on your logging you can make use of the static to instance rewriting of Tracer. All you need to do is add static log methods and their instance counterparts. Create a static class which will hold your static log methods. Add your log methods with void return value and with an empty body. For example:
+
+    public static class Log 
+    {
+        public static void SomethingImportant(string param, int otherParam) { }
+    ....
+    }   
+
+You need to create its counterpart in the log adapter (same class which handles TraceEnter and TraceLeave) with the same name and signature except its now instance method and has an additional first argument to it.
+
+    public class LogAdapter 
+    {
+        public void SomethingImportant(string methodInfo, string param, int otherParam) 
+        {
+            //do the actual logging here
+        }
+    ....
+    }
+
+In its body implement the actual logging.
+
+###Step5 (optional, but recommended)
+If you want to use attributes to influence tracing you must define them. Tracer cares about the namespace and type name and enum int values. So copy over the TracerAttributes.cs from Log4Net adapter or copy from here. 
+
+    namespace TracerAttributes {
+         [AttributeUsage(AttributeTargets.Class|AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
+         public class TraceOn : Attribute {
+             public TraceTarget Target { get; set; }
+             public TraceOn() {}
+             public TraceOn(TraceTarget traceTarget) { Target = traceTarget; }
+         }
+
+         [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
+         public class NoTrace : Attribute { }
+
+         public enum TraceTarget { Public, Internal, Protected, Private  }
+     }
+
+
