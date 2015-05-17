@@ -5,9 +5,9 @@ Trace enter and leave calls will be added automatically to all public methods of
 
 The Tracer will also rewrite static log calls to proper log calls. For Tracer.Log4Net.Fody for example you might write `Log.InfoFormat("MyValue is {0}", myValue);` which will be changed to a call on the actual logger assigned to the class.
 
-For more details on how-to configure see the [Basics page](../Basics).
+For more details on how-to configure see the [Basics page](Basics).
 
-To write your own adapter see [Create your own adapter](../Create-your-own-logging-adapter). 
+To write your own adapter see [Create your own adapter](Create-your-own-logging-adapter). 
 
 Actually it is very easy to build one and you will have complete control on logging output and on logging methods.
 
