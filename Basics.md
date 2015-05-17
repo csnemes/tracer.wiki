@@ -17,4 +17,19 @@ If you put `[NoTrace]` on a method that method will not be traced. If you put it
     public void DontTraceMe()
     { ... }
 
+If the TraceOn attribute is put on a method it means that the method should be traced.
 
+
+You might wonder what happens if for a given method there are multiple trace configurations are specified. Tracer processes them taking into account the hierarchy. So an attribute on a method always overrides attributes on classes or the global config in FodyWeavers.xml. Class attribute will override the global config. For nested classes the attribute on an inner class overrides the attribute on the outer class.
+Take this example:
+
+    [TraceOn(TraceTarget.Private)]
+    public class LogAllPrivateMethods
+    {
+
+        [NoTrace]
+        private void VeryFrequentlyCalledUnitrestingMethod()
+        { }
+    }
+
+The global is set to public/public so `TraceOn` overrides to have all methods traced. But we don't want to trace that `VeryFrequentlyCalledUnitrestingMethod` method so we use `[NoTrace]`.
