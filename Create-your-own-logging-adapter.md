@@ -86,11 +86,11 @@ If you want to ease a bit on your logging you can make use of the static to inst
     ....
     }   
 
-You need to create its counterpart in the log adapter (same class which handles TraceEnter and TraceLeave) with the same name and signature except its now instance method and has an additional first argument to it.
+You need to create its counterpart in the log adapter (same class which handles TraceEnter and TraceLeave) with the same name and class+method name signature, plus its now instance method and has an additional first argument to it.
 
     public class LogAdapter 
     {
-        public void SomethingImportant(string methodInfo, string param, int otherParam) 
+        public void LogSomethingImportant(string methodInfo, string param, int otherParam) 
         {
             //do the actual logging here
         }
