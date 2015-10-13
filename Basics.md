@@ -92,7 +92,7 @@ This is the section the tracer adapter adds to FodyWeaver.xml.
         <TraceOn class="public" method="public" />
     </Tracer>
 
-`TraceOn` element lets you specify the global trace enter/leave logging targets.
+`TraceOn` element lets you specify the global trace enter/leave logging targets. The possible values are: public, internal, protected, private or none. Except for 'none' the value indicates that same or higher visibility is traced.
 The attributes on the `Tracer` element specify all required information about the actual adapter. You don't need to edit or modify these except if you build your own adapter. Nevertheless, just for the sake of information: The `adapterAssembly` should contain the adapter's assembly name (can be full name with version). The `logManager` and `logger` contains the actual adapters and `staticLogger` is the class that contains the static methods that will be rewritten. 
 
 ###Performance implications
