@@ -8,6 +8,8 @@ If you wish to log method name, arguments or the time taken differently you can 
 * %property{trace} for the trace type ENTER or LEAVE
 * %property{arguments} for the arguments and return values
 * %property{timeTaken} for the time spent in the method
+* %property{startTicks} for the raw start Ticks value
+* %property{endTicks} for the raw end Ticks value
 
 Please note that compared to the original log4Net way of working using %method does not incur any performance penalty as the location is calculated at rewrite time.
 
