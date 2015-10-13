@@ -1,1 +1,0 @@
-There is a breaking change in the adapter's interface from version 1.1 to 1.2
