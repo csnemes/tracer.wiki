@@ -5,7 +5,7 @@ Create a project for it. Add reference to your preferred logging framework. Ther
 
 ###Step 2
 Add a public class that will serve as the logger adapter. The only requirement here is that it must contain some public instance methods for the trace logging.
-Namely it must have a method with `public void TraceEnter(string methodInfo, string[] paramNames, object[] paramValues)` signature and another one with `public void TraceLeave(string methodInfo, long numberOfTicks, string[] paramNames, object[] paramValues)`. These will be called runtime for each method entry and exit. Let's look at them in details.
+Namely it must have a method with `public void TraceEnter(string methodInfo, string[] paramNames, object[] paramValues)` signature and another one with `public void TraceLeave(string methodInfo, long startTicks, long endTicks, string[] paramNames, object[] paramValues)`. These will be called runtime for each method entry and exit. Let's look at them in details.
 
 **TraceEnter** will receive a string containing the method name and two arrays. One with the name of the arguments and one with the values. `paramNames` might be null meaning no argument at all. The list of arguments will also contain any byRef and will not contain any out argument.  It's up to you to convert them into whatever format you want and send it to the actual log.
 
@@ -32,11 +32,11 @@ Tracer.Log4Net does something similar:
             }
         }
 
-**TraceLeave** will receive a string containing the method name, the ticks spent in the call and two arrays for the return value and out arguments. The return value will have a null `paramNames` entry. If `paramNames` is null there's no return value or out argument.
+**TraceLeave** will receive a string containing the method name, the start ticks and end ticks of the call and two arrays for the return value and out arguments. The return value will have a null `paramNames` entry. If `paramNames` is null there's no return value or out argument.
 
 A possible adapter would be (from Tracer.Log4Net):
 
-        public void TraceLeave(string methodInfo, long numberOfTicks, string[] paramNames, object[] paramValues)
+        public void TraceLeave(string methodInfo, long startTicks, long endTicks, string[] paramNames, object[] paramValues)
         {
             if (_logger.IsEnabledFor(Level.Trace))
             {
@@ -54,7 +54,7 @@ A possible adapter would be (from Tracer.Log4Net):
 
                 Log(Level.Trace, methodInfo,
                     String.Format("Returned from. ({1}). Time taken: {0:0.00} ms.",
-                        ConvertTicksToMilliseconds(numberOfTicks), returnValue));
+                        ConvertTicksToMilliseconds(endTicks-startTicks), returnValue));
             }
         }
 
