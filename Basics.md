@@ -88,12 +88,13 @@ This is the section the tracer adapter adds to FodyWeaver.xml.
     <Tracer adapterAssembly="Tracer.Log4Net" 
             logManager="Tracer.Log4Net.Adapters.LogManagerAdapter" 
             logger="Tracer.Log4Net.Adapters.LoggerAdapter" 
-            staticLogger="Tracer.Log4Net.Log">
+            staticLogger="Tracer.Log4Net.Log"
+            traceConstructors="true">
         <TraceOn class="public" method="public" />
     </Tracer>
 
 `TraceOn` element lets you specify the global trace enter/leave logging targets. The possible values are: public, internal, protected, private or none. Except for 'none' the value indicates that same or higher visibility is traced.
-The attributes on the `Tracer` element specify all required information about the actual adapter. You don't need to edit or modify these except if you build your own adapter. Nevertheless, just for the sake of information: The `adapterAssembly` should contain the adapter's assembly name (can be full name with version). The `logManager` and `logger` contains the actual adapters and `staticLogger` is the class that contains the static methods that will be rewritten. 
+The attributes on the `Tracer` element specify all required information about the actual adapter. You don't need to edit or modify these except if you build your own adapter. Nevertheless, just for the sake of information: The `adapterAssembly` should contain the adapter's assembly name (can be full name with version). The `logManager` and `logger` contains the actual adapters and `staticLogger` is the class that contains the static methods that will be rewritten. An optional `traceConstructors` attribute can be used to turn on trace enter and leave logging for constructors as well. 
 
 ###Performance implications
 The rewrite gets the location information and builds into the calls at weaving time. So the logger doesn't need to do costly stack analysis to find out the location as it is embedded into the call. This speeds up the logging pretty much. Compared to bare log4net logging it is 3-4 times faster. 
