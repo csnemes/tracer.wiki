@@ -104,6 +104,22 @@ The Tracer.Log4Net.Fody adapter supports the general log4net log methods on a cl
 
 Static property rewrites let you use conditional logging which will be rewritten properly to instance calls.
 
+
+        if (Log.IsDebugEnabled)
+        {
+             Log.Debug(methodName, CostlyMethod(...));
+        }
+
+
+will be rewritten to
+
+        if (_log.IsDebugEnabled)
+        {
+             _log.Debug(CostlyMethod(...));
+        }
+
+
+
 ###FodyWeaver.xml configuration in details
 This is the section the tracer adapter adds to FodyWeaver.xml. 
 
