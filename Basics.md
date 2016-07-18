@@ -52,6 +52,10 @@ The global is set to public/public so `TraceOn` overrides to have all methods tr
 
 `[NoTrace]` and `[TraceOn]` attributes can also be applied on properties in which case they influence the tracing of getters and setters.
 
+By default trace rewrite exclude constructors and include properties. If you wish to change this behaviour there are two global flags on Tracer element (in FodyWeavers.xml) which can be used.
++ `traceConstructors` true/false 
++ `traceProperties` true/false 
+
 ###Static log rewrite
 Another feature of the Tracer is to let you use a single static log class all over your project without the need to create the actual loggers. It will create the loggers for each class and change the static call to a proper instance call. The static methods that will be rewritten are defined in the adapter so it can vary from one adapter to the other. The configuration contains the name of the class which contains the static log methods and also a reference to the adapter (see next section for config details). The fact that the static log methods are not fixed gives you versatility when you [build your own adapter](Create-your-own-logging-adapter).  
 
