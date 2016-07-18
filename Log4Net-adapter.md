@@ -13,5 +13,5 @@ If you wish to log method name, arguments or the time taken differently you can 
 
 Please note that compared to the original log4Net way of working using %method does not incur any performance penalty as the location is calculated at rewrite time.
 
-
+Please also note that compared to the original log4Net the stackframe information is not available due to the way how the rewriter works. Method and class information is compiled/written directly into the call sites, so there is no need for the costly build up of the stackframes.
 
