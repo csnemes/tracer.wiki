@@ -57,7 +57,7 @@ By default trace rewrite exclude constructors and include properties. If you wis
 + `traceProperties` true/false 
 
 ###Static log rewrite
-Another feature of the Tracer is to let you use a single static log class all over your project without the need to create the actual loggers. It will create the loggers for each class and change the static call to a proper instance call. The static methods that will be rewritten are defined in the adapter so it can vary from one adapter to the other. The configuration contains the name of the class which contains the static log methods and also a reference to the adapter (see next section for config details). The fact that the static log methods are not fixed gives you versatility when you [build your own adapter](Create-your-own-logging-adapter).  
+Another feature of the Tracer is to let you use a single static log class all over your project without the need to create the actual loggers. It will create the loggers for each class and change the static call to a proper instance call. It also changes static property getter calls to instance getter calls. The static methods that will be rewritten are defined in the adapter so it can vary from one adapter to the other. The configuration contains the name of the class which contains the static log methods and also a reference to the adapter (see next section for config details). The fact that the static log methods are not fixed gives you versatility when you [build your own adapter](Create-your-own-logging-adapter).  
 
 The Tracer.Log4Net.Fody adapter supports the general log4net log methods on a class called Log so you can use any of these
 
@@ -96,7 +96,13 @@ The Tracer.Log4Net.Fody adapter supports the general log4net log methods on a cl
         public static void FatalFormat(string format, object arg0, object arg1){ }
         public static void FatalFormat(string format, object arg0, object arg1, object arg2){ }
         public static void FatalFormat(IFormatProvider provider, string format, params object[] args){ }
+        public static bool IsDebugEnabled { get; }
+        public static bool IsInfoEnabled { get; }
+        public static bool IsWarnEnabled { get; }
+        public static bool IsErrorEnabled { get; }
+        public static bool IsFatalEnabled { get; }
 
+Static property rewrites let you use conditional logging which will be rewritten properly to instance calls.
 
 ###FodyWeaver.xml configuration in details
 This is the section the tracer adapter adds to FodyWeaver.xml. 
