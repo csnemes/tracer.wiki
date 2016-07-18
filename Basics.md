@@ -107,7 +107,7 @@ Static property rewrites let you use conditional logging which will be rewritten
 
         if (Log.IsDebugEnabled)
         {
-             Log.Debug(methodName, CostlyMethod(...));
+             Log.Debug(CostlyMethod(...));
         }
 
 
@@ -115,7 +115,7 @@ will be rewritten to
 
         if (_log.IsDebugEnabled)
         {
-             _log.Debug(CostlyMethod(...));
+             _log.Debug("methodInfo", CostlyMethod(...));
         }
 
 
