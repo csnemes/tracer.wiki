@@ -23,11 +23,11 @@ Tracer.Log4Net does something similar:
                         parameters.AppendFormat("{0}={1}", paramNames[i], paramValues[i] ?? NullString);
                         if (i < paramNames.Length - 1) parameters.Append(", ");
                     }
-                    Log(Level.Trace, methodInfo, String.Format("Entered into ({0}).", parameters));
+                    LogUsingYourLoggingFwork(Level.Trace, methodInfo, String.Format("Entered into ({0}).", parameters));
                 }
                 else
                 {
-                    Log(Level.Trace, methodInfo, "Entered into.");
+                    LogUsingYourLoggingFwork(Level.Trace, methodInfo, "Entered into.");
                 }
             }
         }
@@ -52,7 +52,7 @@ A possible adapter would be (from Tracer.Log4Net):
                     returnValue = parameters.ToString();
                 }
 
-                Log(Level.Trace, methodInfo,
+                LogUsingYourLoggingFwork(Level.Trace, methodInfo,
                     String.Format("Returned from. ({1}). Time taken: {0:0.00} ms.",
                         ConvertTicksToMilliseconds(endTicks-startTicks), returnValue));
             }
@@ -78,15 +78,16 @@ So you have to have a GetLogger static method on the log manager adapter which r
     }
 
 ###Step4
-If you want to ease a bit on your logging you can make use of the static to instance rewriting of Tracer. All you need to do is add static log methods and their instance counterparts. Create a static class which will hold your static log methods. Add your log methods with void return value and with an empty body. For example:
+If you want to ease a bit on your logging you can make use of the static to instance rewriting of Tracer. All you need to do is add static log methods and their instance counterparts. Create a static class which will hold your static log methods and properties. Add your log methods with void return value and with an empty body. Also add empty property getters. For example:
 
     public static class Log 
     {
         public static void SomethingImportant(string param, int otherParam) { }
+        public static bool IsDebugLevelEnabled { get; }
     ....
     }   
 
-You need to create its counterpart in the log adapter (same class which handles TraceEnter and TraceLeave) with the same name and class+method name signature, plus its now instance method and has an additional first argument to it.
+You need to create its counterpart in the log adapter (same class which handles TraceEnter and TraceLeave) with the same name and class+method name signature, plus its now instance method and has an additional first argument to it. For properties you need to create a property with the class+method name.
 
     public class LogAdapter 
     {
@@ -94,23 +95,30 @@ You need to create its counterpart in the log adapter (same class which handles 
         {
             //do the actual logging here
         }
+
+        public bool LogIsDebugLevelEnabled 
+        {
+            get { 
+              //do the actual thing here
+            } 
+        }
     ....
     }
 
-In its body implement the actual logging.
+In its body implement the actual logging/logic.
 
 ###Step5
 If you want to use attributes to influence tracing you must define them. Tracer cares about the namespace and type name and enum int values. So copy over the TracerAttributes.cs from Log4Net adapter or copy from here. 
 
     namespace TracerAttributes {
-         [AttributeUsage(AttributeTargets.Class|AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
+         [AttributeUsage(AttributeTargets.Class|AttributeTargets.Method|AttributeTargets.Property, AllowMultiple = true, Inherited = true)]
          public class TraceOn : Attribute {
              public TraceTarget Target { get; set; }
              public TraceOn() {}
              public TraceOn(TraceTarget traceTarget) { Target = traceTarget; }
          }
 
-         [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
+         [AttributeUsage(AttributeTargets.Class|AttributeTargets.Method|AttributeTargets.Property, AllowMultiple = true, Inherited = true)]
          public class NoTrace : Attribute { }
 
          public enum TraceTarget { Public, Internal, Protected, Private  }
