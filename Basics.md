@@ -5,7 +5,17 @@ Once you added some of the tracer logger adapters to your project it will do the
 Trace enter and leave are trace level log calls at the beginning and at the end of the method. Enter logs the location (class name, method name) and all arguments. Trace leave will log the return value (if any) and the time spent in the method. Both enter and leave handle ByRef and Out arguments properly. Trace leave also logs if the method exits with an unhandled exception.
 
 The default configuration will trace public methods of public classes. If you wish to trace non public methods and/or classes you can change the behaviour by either changing the configuration in FodyWeavers.xml or applying attributes to classes and methods. 
-The FodyWeavers.xml will contain an xml element `<TraceOn class="public" method="public" />`. It means that it will turn on trace logging for public (or more visible) methods in public (or more visible) classes. The possible attribute values are `Public, Internal, Protected, Private` where a value means same or higher visibility. `TraceOn` element also has an optional namespace attribute where you can define the scope on which the rule is applied. So for example `<TraceOn namespace="Rootnamespace.Other" class="public" method="public" />` will trace all 
+The FodyWeavers.xml can contain `TraceOn` and `NoTrace` elements which control the way tracing is used in the assembly. For example an xml element `<TraceOn class="public" method="public" />` means that it will turn on trace logging for public (or more visible) methods in public (or more visible) classes. The possible attribute values are `Public, Internal, Protected, Private` where a value means same or higher visibility. `TraceOn` element also has an optional namespace attribute where you can define the scope on which the rule is applied. So for example `<TraceOn namespace="Rootnamespace.Other" class="public" method="public" />` will trace all public method in public classes in the Rootnamespace.Other namespace. 
+
+`NoTrace` elements specifies that methods in the given namespace are not traced at all. So an `<NoTrace namespace="Root" /> will exclude all methods in all classes in Root namespace. 
+
+When defining the namespace there are 3 options to choose from:
++ specify an exact namespace (e.g. Mynamespace.Inner)
++ specify that all child namespaces of a namespace using .* at the end (e.g. Mynamespace.*)
++ specify self and all child namespaces of a namespace using +* at the end (e.g. Mynamespace+*)
+
+When multiple elements are defined more specific namespace scope definition trumps the less specific. So Mynamespace.Inner is stringer than Mynamespace.*
+
 
 An other way to influence trace logging is to use the trace attributes. We have two of them:
 + TraceOn
