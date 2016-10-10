@@ -1,0 +1,24 @@
+The adapter will pass on all properties you define in the Log call, plus it will extend it with the following ones:
+
+|Property Name | Description |
+|--------------|-------------|
+|MethodName    |Name of the method which contained the Log call   |
+|ClassName     |Name of the class which contained the method above|
+
+Of course all enrichers will still work as expected.
+
+For trace enter and leave calls beside the above mentioned the logger also adds
+
+|Property Name | Description |
+|--------------|-------------|
+|MethodName    |Name of the method which contained the Log call   |
+|CallingParameters|A structure containing method call parameters with their values|
+|TraceType| A constant **Enter** or **Leave** representing the type of the trace entry|
+|ReturnValue|A structure containing method call return value and out parameters with their values|
+|TimeTaken| Running time for the method in milliseconds (only for leave)|
+|StartTicks| Ticks taken at the time of method entry (only for leave)|
+|EndTicks| Ticks taken at the time of method exit (only for leave)|
+
+ReturnValue will contain out parameters as well, the return value will have the key $return in the structure.
+
+
