@@ -21,4 +21,13 @@ For trace enter and leave calls beside the above mentioned the logger also adds
 
 ReturnValue will contain out parameters as well, the return value will have the key $return in the structure.
 
+For trace enter and leave Adapter uses built-in message templates:
 
+`"Entered into {MethodName} ({CallingParameters})."`
+
+`"Returned from {MethodName} ({ReturnValue}). Time taken: {TimeTaken:0.00} ms."`
+
+An example output template which makes use of the new properties:
+
+`outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{MachineName}][{ThreadId}][{Level}][{TraceType}]{ClassName}.{MethodName} {Message}{NewLine}{Exception}")`
+ 
