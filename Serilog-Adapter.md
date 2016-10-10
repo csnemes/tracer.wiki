@@ -2,6 +2,15 @@ When using Serilog Adapter don't forget to reference the right Log class, the on
 
 `using Tracer.Serilog;`
 
+Except when you configure the Logger where you still need to reference to the Serilog Log class
+
+```
+using SL = Serilog;        
+
+SL.Log.Logger = new LoggerConfiguration().WriteTo.RollingFile(...)
+```
+
+
 The adapter will pass on all properties you define in the Log call, plus it will extend it with the following ones:
 
 |Property Name | Description |
