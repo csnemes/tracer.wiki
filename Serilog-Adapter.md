@@ -1,3 +1,7 @@
+When using Serilog Adapter don't forget to reference the right Log class, the one within Tracer and not the original in Serilog.
+
+`using Tracer.Serilog;`
+
 The adapter will pass on all properties you define in the Log call, plus it will extend it with the following ones:
 
 |Property Name | Description |
