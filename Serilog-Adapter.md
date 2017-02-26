@@ -44,3 +44,6 @@ An example output template which makes use of the new properties:
 
 `outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{MachineName}][{ThreadId}][{Level}][{TraceType}]{ClassName}.{MethodName} {Message}{NewLine}{Exception}")`
  
+As of version 1.1 the destructuring of the trace enter and return parameters is also supported.
+Use the `[Destructure]` attribute to mark a type as target for destructuring. If the type you want to see in details is not in your codebase you can apply the `[assembly: DestructureType(typeof(SomeType))]` to the assembly level.
+
