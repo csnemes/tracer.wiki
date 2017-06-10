@@ -1,7 +1,7 @@
 ## Basics of using Tracer
 Once you added some of the tracer logger adapters to your project it will do the weaving on every build using Fody. It will add trace enter and leave logs and it will rewrite static log calls.
 
-###Trace enter and leave 
+### Trace enter and leave 
 Trace enter and leave are trace level log calls at the beginning and at the end of the method. Enter logs the location (class name, method name) and all arguments. Trace leave will log the return value (if any) and the time spent in the method. Both enter and leave handle ByRef and Out arguments properly. Trace leave also logs if the method exits with an unhandled exception.
 
 The default configuration will trace public methods of public classes. If you wish to trace non public methods and/or classes you can change the behaviour by either changing the configuration in FodyWeavers.xml or applying attributes to classes and methods. 
@@ -56,11 +56,12 @@ By default trace rewrite exclude constructors and include properties. If you wis
 + `traceConstructors` true/false 
 + `traceProperties` true/false 
 
-###Static log rewrite
+### Static log rewrite
 Another feature of the Tracer is to let you use a single static log class all over your project without the need to create the actual loggers. It will create the loggers for each class and change the static call to a proper instance call. It also changes static property getter calls to instance getter calls. The static methods that will be rewritten are defined in the adapter so it can vary from one adapter to the other. The configuration contains the name of the class which contains the static log methods and also a reference to the adapter (see next section for config details). The fact that the static log methods are not fixed gives you versatility when you [build your own adapter](Create-your-own-logging-adapter).  
 
 The Tracer.Log4Net.Fody adapter supports the general log4net log methods on a class called Log so you can use any of these
 
+```c#
         public static void Debug(object message) { }
         public static void Debug(object message, Exception exception) { }
         public static void DebugFormat(string format, params object[] args) { }
@@ -101,28 +102,31 @@ The Tracer.Log4Net.Fody adapter supports the general log4net log methods on a cl
         public static bool IsWarnEnabled { get; }
         public static bool IsErrorEnabled { get; }
         public static bool IsFatalEnabled { get; }
+```
 
 Static property rewrites let you use conditional logging which will be rewritten properly to instance calls.
 
-
+```c#
         if (Log.IsDebugEnabled)
         {
              Log.Debug(CostlyMethod(...));
         }
-
+```
 
 will be rewritten to
 
+```c#
         if (_log.IsDebugEnabled)
         {
              _log.Debug("methodInfo", CostlyMethod(...));
         }
+```
 
 
-
-###FodyWeaver.xml configuration in details
+### FodyWeaver.xml configuration in details
 This is the section the tracer adapter adds to FodyWeaver.xml. 
 
+```xml
     <Tracer adapterAssembly="Tracer.Log4Net" 
             logManager="Tracer.Log4Net.Adapters.LogManagerAdapter" 
             logger="Tracer.Log4Net.Adapters.LoggerAdapter" 
@@ -132,11 +136,10 @@ This is the section the tracer adapter adds to FodyWeaver.xml.
         <TraceOn namespace="Root+*" class="public" method="public" />
         <NoTrace namespace="Root.Generated" /> 
     </Tracer>
+```
 
 Child elements of the `Tracer` element can be `TraceOn` and `NoTrace`. `TraceOn` element lets you specify the global trace enter/leave logging targets. The possible values are: public, internal, protected, private or none. Except for 'none' the value indicates that same or higher visibility is traced. Namespace attribute defines the scope of the rule. It can be either a specific namespace, child namespaces (using .*) or self and children (using +*). `NoTrace` excludes the specified namespace from logging. For `TraceOn` namespace is optional defaulting to every namespace in the assembly.
 The attributes on the `Tracer` element specify all required information about the actual adapter. You don't need to edit or modify these except if you build your own adapter. Nevertheless, just for the sake of information: The `adapterAssembly` should contain the adapter's assembly name (can be full name with version). The `logManager` and `logger` contains the actual adapters and `staticLogger` is the class that contains the static methods that will be rewritten. An optional `traceConstructors` attribute can be used to turn on trace enter and leave logging for constructors as well. The tracing of property getters and setters can be influenced with the `traceProperties` attribute.
 
-###Performance implications
-The rewrite gets the location information and builds into the calls at weaving time. So the logger doesn't need to do costly stack analysis to find out the location as it is embedded into the call. This speeds up the logging pretty much. Compared to bare log4net logging it is 3-4 times faster. 
-
-
+### Performance implications
+The rewrite gets the location information and builds into the calls at weaving time. So the logger doesn't need to do costly stack analysis to find out the location as it is embedded into the call. This speeds up the logging pretty much. Compared to bare log4net logging it is 3-4 times faster.
