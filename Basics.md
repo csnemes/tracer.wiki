@@ -23,22 +23,31 @@ An other way to influence trace logging is to use the trace attributes. We have 
 
 If you put `[NoTrace]` on a method that method will not be traced. If you put it on a class none of its methods will be traced.
 
+```c#
     [NoTrace]
     public void DontTraceMe()
-    { ... }
+    { 
+       // ... your code ...
+    }
+```
 
 If the `TraceOn` attribute is put on a method it means that the method should be traced.
 If you put `TraceOn` a class you should specify on which visibility level you want tracing to take place. The possible values are `Public, Internal, Protected, Private` where a value means same or higher visibility. So 
 
+```c#
     [TraceOn(Protected)]
     public class MyClass
-    { ... }
+    { 
+       // ... your code ...
+    }
+```
 
 will trace everything except private methods.
 
 You might wonder what happens if for a given method there are multiple trace configurations are specified. Tracer processes them taking into account the hierarchy. So an attribute on a method always overrides attributes on classes or the global config in FodyWeavers.xml. Class attribute will override the global config. For nested classes the attribute on an inner class overrides the attribute on the outer class.
 Take this example:
 
+```c#
     [TraceOn(TraceTarget.Private)]
     public class LogAllPrivateMethods
     {
@@ -47,6 +56,7 @@ Take this example:
         private void VeryFrequentlyCalledUnitrestingMethod()
         { }
     }
+```
 
 The global is set to public/public so `TraceOn` overrides to have all methods traced. But we don't want to trace that `VeryFrequentlyCalledUnitrestingMethod` method so we use `[NoTrace]`.
 
