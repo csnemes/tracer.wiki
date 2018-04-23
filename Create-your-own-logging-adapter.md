@@ -1,9 +1,9 @@
 Creating your own custom tracer adapter is pretty easy. I'll walk you through the steps of creating one.
 
-###Step 1
+### Step 1
 Create a project for it. Add reference to your preferred logging framework. There is NO need to reference Tracer (or Fody, or Cecil) at all. It mostly works on conventions and a bit of a configuration.
 
-###Step 2
+### Step 2
 Add a public class that will serve as the logger adapter. The only requirement here is that it must contain some public instance methods for the trace logging.
 Namely it must have a method with `public void TraceEnter(string methodInfo, string[] paramNames, object[] paramValues)` signature and another one with `public void TraceLeave(string methodInfo, long startTicks, long endTicks, string[] paramNames, object[] paramValues)`. These will be called runtime for each method entry and exit. Let's look at them in details.
 
@@ -58,7 +58,7 @@ A possible adapter would be (from Tracer.Log4Net):
             }
         }
 
-###Step 3
+### Step 3
 Create a class for log manager adapter. The responsibility of this class is to return logger adapter instances. The Tracer weaver will add something similar to each class which needs logging
 
     public MyClassNeedsLogging
@@ -77,7 +77,7 @@ So you have to have a GetLogger static method on the log manager adapter which r
         }
     }
 
-###Step4
+### Step4
 If you want to ease a bit on your logging you can make use of the static to instance rewriting of Tracer. All you need to do is add static log methods and their instance counterparts. Create a static class which will hold your static log methods and properties. Add your log methods with void return value and with an empty body. Also add empty property getters. For example:
 
     public static class Log 
@@ -107,7 +107,7 @@ You need to create its counterpart in the log adapter (same class which handles 
 
 In its body implement the actual logging/logic.
 
-###Step5
+### Step5
 If you want to use attributes to influence tracing you must define them. Tracer cares about the namespace and type name and enum int values. So copy over the TracerAttributes.cs from Log4Net adapter or copy from here. 
 
     namespace TracerAttributes {
@@ -124,7 +124,7 @@ If you want to use attributes to influence tracing you must define them. Tracer 
          public enum TraceTarget { Public, Internal, Protected, Private  }
      }
 
-###Step6
+### Step6
 Your adapter is now ready and can be used. Reference it from your project so you can start using your static log methods. To make it work add Fody.Tracer package reference to your project where you want to use the logging. It will also bring in Fody if it not yet there. Now you need to do some configuration and add to FodyWeavers.xml the reference to your adapter.
    
     <Weavers>   
