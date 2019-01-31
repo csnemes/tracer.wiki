@@ -1,5 +1,5 @@
 ### Log4Net patterns
-The Tracer.Log4Net adapter will generate messages that looks like 
+The Tracer.Log4NetFody adapter will generate messages that looks like 
 
     Entered into MethodName(int, string) (input=42, inpStr=Hello).
     Returned from MethodName(int, string) ($return=Bye). Time taken 12s.
