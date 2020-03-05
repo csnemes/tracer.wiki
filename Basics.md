@@ -62,7 +62,7 @@ The global is set to public/public so `TraceOn` overrides to have all methods tr
 
 `[NoTrace]` and `[TraceOn]` attributes can also be applied on properties in which case they influence the tracing of getters and setters.
 
-`[TraceOn]` can be applied to method parameters to avoid logging its value. To skip return value logging use `[NoReturnTrace]` on the method.
+`[NoTrace]` can be applied to method parameters to avoid logging its value. To skip return value logging use `[NoReturnTrace]` on the method.
 
 ```c#
        [NoReturnTrace]
