@@ -1,4 +1,4 @@
-##Welcome to the **Tracer** wiki!
+## Welcome to the **Tracer** wiki!
 
 Tracer is a tool for injecting method tracing and help you a bit with logging. It adds trace enter and trace leave log entries for the methods specified. Such calls include incoming and outgoing arguments as well as time spent in the method. It also rewrites static log entries to instance log calls. 
 
